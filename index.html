@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phan chí vỹ Key</title>
+  <style>
+    :root {
+      --bg: #050a14;
+      --card: rgba(10, 20, 40, 0.88);
+      --border: rgba(56, 189, 248, 0.28);
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #0f294d 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .brand {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #0b1e3a, #040914);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .brand h1 {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #38bdf8, #0ea5e9, #93c5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 18px rgba(14, 165, 233, 0.35);
+    }
+    .brand p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .card h2 { font-size: 16px; color: #38bdf8; margin-bottom: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .stat {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat .val { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, textarea, button {
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: #020617;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: #38bdf8; }
+    button {
+      background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
+    }
+    button:active { transform: translateY(1px); }
+    button.ghost { background: #0f172a; border: 1px solid var(--border); box-shadow: none; }
+    button.danger { background: linear-gradient(180deg, #ef4444, #b91c1c); box-shadow: none; }
+    .full { width: 100%; }
+    .grow { flex: 1; min-width: 120px; }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs button { flex: 1; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.15); text-align: left; }
+    th { color: #38bdf8; }
+    #toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; border: 1px solid #38bdf8; color: #fff;
+      padding: 10px 16px; border-radius: 12px; font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6); z-index: 99; max-width: 90%;
+    }
+    .key-out { margin-top: 10px; width: 100%; min-height: 70px; font-family: monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Phan chí vỹ Key</h1>
+      <p>Hệ thống bán Key tự động • Giá cố định 700đ / key</p>
+    </div>
+
+    <div class="grid">
+      <div class="stat"><div class="val" id="stStock">0</div><div class="lbl">Key trong kho</div></div>
+      <div class="stat"><div class="val" id="stAdded">0</div><div class="lbl">Tổng key đã nạp</div></div>
+      <div class="stat"><div class="val" id="stBal">0đ</div><div class="lbl">Số dư hiện tại</div></div>
+    </div>
+
+    <!-- Đăng nhập / Đăng ký -->
+    <div class="card" id="authCard">
+      <div class="tabs">
+        <button id="tabLogin" onclick="setAuthMode('login')">Đăng nhập</button>
+        <button id="tabReg" class="ghost" onclick="setAuthMode('reg')">Đăng ký</button>
+      </div>
+      <div class="row">
+        <input id="authUser" class="grow" placeholder="Tên tài khoản" />
+        <input id="authPass" class="grow" type="password" placeholder="Mật khẩu" />
+        <button id="btnAuth" onclick="submitAuth()">Đăng nhập</button>
+      </div>
+    </div>
+
+    <!-- Khu vực Khách -->
+    <div class="card hidden" id="userCard">
+      <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>Xin chào: <strong id="uName" style="color:#38bdf8;"></strong></div>
+        <button class="ghost" onclick="logout()">Đăng xuất</button>
+      </div>
+      <div class="row">
+        <input id="buyQty" class="grow" type="number" min="1" max="100" value="1" placeholder="Số lượng key" />
+        <button onclick="buyKeys()">Mua Key (700đ/key)</button>
+      </div>
+      <textarea id="keyOut" class="key-out hidden" readonly placeholder="Key đã mua sẽ hiện tại đây..."></textarea>
+    </div>
+
+    <!-- Bảng xếp hạng -->
+    <div class="card">
+      <div class="row" style="justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;">Thi Đua Top (7 ngày)</h2>
+        <button class="ghost" onclick="loadLeaderboard()">Làm mới</button>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Tài khoản</th><th>Đã nạp</th><th>Key đã mua</th></tr></thead>
+        <tbody id="topBody"><tr><td colspan="4" style="color:#94a3b8;">Đang tải...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- Admin -->
+    <div class="card">
+      <h2>Quản trị (Admin)</h2>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="admKey" class="grow" type="password" placeholder="Nhập ADMIN_KEY" />
+        <button class="ghost" onclick="saveAdminKey()">Lưu Key</button>
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="admUser" class="grow" placeholder="Tài khoản cần +/- tiền" />
+        <input id="admAmt" class="grow" type="number" placeholder="Số tiền (vd: 5000 hoặc -2000)" />
+        <button onclick="adminBalance()">Cộng / Trừ</button>
+      </div>
+      <textarea id="admKeys" class="full" style="min-height:80px; margin-bottom:8px;" placeholder="Mỗi dòng 1 key để nạp vào kho..."></textarea>
+      <button class="full" onclick="adminAddKeys()">Thêm Key Vào Kho</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    const API_URL = "https://red-pine-398chivy.phanchivy260k.workers.dev";
+    let mode = "login";
+    let currentUser = JSON.parse(localStorage.getItem("pcv_user") || "null");
+    let adminKey = localStorage.getItem("pcv_adm_key") || "";
+
+    const fmt = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg, isErr = false) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.style.borderColor = isErr ? "#ef4444" : "#38bdf8";
+      el.classList.remove("hidden");
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API_URL + path, {
+        ...opts,
+        headers: {
+          "Content-Type": "application/json",
+          ...(opts.headers || {}),
+        },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Lỗi ${res.status}`);
+      return data;
+    }
+
+    function setAuthMode(m) {
+      mode = m;
+      $("tabLogin").className = m === "login" ? "" : "ghost";
+      $("tabReg").className = m === "reg" ? "" : "ghost";
+      $("btnAuth").textContent = m === "login" ? "Đăng nhập" : "Đăng ký";
+    }
+
+    function renderUser() {
+      if (currentUser) {
+        $("authCard").classList.add("hidden");
+        $("userCard").classList.remove("hidden");
+        $("uName").textContent = currentUser.username;
+        $("stBal").textContent = fmt(currentUser.balance);
+      } else {
+        $("authCard").classList.remove("hidden");
+        $("userCard").classList.add("hidden");
+        $("stBal").textContent = "0đ";
+      }
+      $("admKey").value = adminKey;
+    }
+
+    async function submitAuth() {
+      const username = $("authUser").value.trim();
+      const password = $("authPass").value.trim();
+      if (!username || !password) return toast("Nhập đủ tài khoản và mật khẩu", true);
+      try {
+        const data = await api(mode === "login" ? "/login" : "/register", {
+          method: "POST",
+          body: JSON.stringify({ username, password }),
+        });
+        currentUser = data.user;
+        localStorage.setItem("pcv_user", JSON.stringify(currentUser));
+        renderUser();
+        toast(mode === "login" ? "Đăng nhập thành công!" : "Đăng ký thành công!");
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem("pcv_user");
+      $("keyOut").classList.add("hidden");
+      renderUser();
+    }
+
+    async function loadStats() {
+      try {
+        const s = await api("/stats");
+        $("stStock").textContent = s.stock || 0;
+        $("stAdded").textContent = s.adminAdded || 0;
+      } catch {}
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const data = await api("/leaderboard");
+        const list = data.leaderboard || [];
+        $("topBody").innerHTML = list.length
+          ? list.map((u, i) => `<tr><td>${i + 1}</td><td>${u.username}</td><td>${fmt(u.deposited)}</td><td>${u.keys}</td></tr>`).join("")
+          : `<tr><td colspan="4" style="color:#94a3b8;">Chưa có dữ liệu</td></tr>`;
+      } catch (e) {
+        $("topBody").innerHTML = `<tr><td colspan="4" style="color:#ef4444;">${e.message}</td></tr>`;
+      }
+    }
+
+    async function buyKeys() {
+      if (!currentUser) return toast("Vui lòng đăng nhập", true);
+      const quantity = Math.max(1, parseInt($("buyQty").value || "1", 10));
+      try {
+        const data = await api("/buy", {
+          method: "POST",
+          body: JSON.stringify({ username: currentUser.username, quantity }),
+        });
+        currentUser.balance = data.balance;
+        currentUser.spent = data.spent;
+        localStorage.setItem("pcv_user", JSON.stringify(currentUser));
+        renderUser();
+        $("keyOut").value = (data.keys || []).join("\n");
+        $("keyOut").classList.remove("hidden");
+        loadStats();
+        loadLeaderboard();
+        toast(`Mua thành công ${quantity} key!`);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function saveAdminKey() {
+      adminKey = $("admKey").value.trim();
+      localStorage.setItem("pcv_adm_key", adminKey);
+      toast("Đã lưu ADMIN_KEY trên máy");
+    }
+
+    async function adminBalance() {
+      const username = $("admUser").value.trim();
+      const amount = Number($("admAmt").value);
+      const key = $("admKey").value.trim() || adminKey;
+      if (!key) return toast("Nhập ADMIN_KEY trước", true);
+      if (!username || !Number.isFinite(amount) || amount === 0) return toast("Nhập tài khoản và số tiền khác 0", true);
+      try {
+        const data = await api("/admin/balance", {
+          method: "POST",
+          headers: { "x-admin-key": key, Authorization: `Bearer ${key}` },
+          body: JSON.stringify({ username, amount }),
+        });
+        if (currentUser && currentUser.username.toLowerCase() === username.toLowerCase()) {
+          currentUser.balance = data.balance;
+          localStorage.setItem("pcv_user", JSON.stringify(currentUser));
+          renderUser();
+        }
+        loadLeaderboard();
+        toast(amount >= 0 ? `Đã cộng ${fmt(amount)} cho ${data.username}` : `Đã trừ ${fmt(Math.abs(amount))} của ${data.username}`);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    async function adminAddKeys() {
+      const key = $("admKey").value.trim() || adminKey;
+      const keys = $("admKeys").value.split("\n").map((k) => k.trim()).filter(Boolean);
+      if (!key) return toast("Nhập ADMIN_KEY trước", true);
+      if (!keys.length) return toast("Chưa nhập key nào", true);
+      try {
+        const data = await api("/admin/keys", {
+          method: "POST",
+          headers: { "x-admin-key": key, Authorization: `Bearer ${key}` },
+          body: JSON.stringify({ keys }),
+        });
+        $("admKeys").value = "";
+        loadStats();
+        toast(`Đã nạp ${data.added} key vào kho!`);
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    renderUser();
+    loadStats();
+    loadLeaderboard();
+  </script>
+</body>
+</html>
